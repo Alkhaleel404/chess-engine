@@ -1,0 +1,5 @@
+# pygame-ce provides the same `pygame` import, with wheels for newer Pythons
+# (plain `pygame` has no prebuilt wheel for Python 3.15+ and fails to build).
+pygame-ce>=2.5
+# tests only (optional):
+# pytest>=8
