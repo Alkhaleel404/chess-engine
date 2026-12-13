@@ -190,14 +190,21 @@ class ChessGame:
     # ------------------------------------------------------------ AI (Part 16) ---
 
     def ai_turn(self):
-        """Runs in a worker thread so the UI stays responsive (Part 16)."""
+        """Runs in a worker thread so the UI stays responsive (Part 16).
+
+        The AI searches a COPY of the game state. Searching the live state
+        would make/undo moves on the exact board being drawn every frame,
+        so the screen would flicker through the search tree before the
+        real move appears.
+        """
         if self.game_over:
             return None
+        gs = self.gs.copy()
         if self.ai_mode == "random":
-            return SmartMoveFinder.find_random_move(self.valid_moves)
+            return SmartMoveFinder.find_random_move(gs.get_all_legal_moves())
         if self.ai_mode == "greedy":
-            return SmartMoveFinder.find_greedy_move(self.gs)
-        return SmartMoveFinder.find_negamax_move(self.gs, self.ai_depth)
+            return SmartMoveFinder.find_greedy_move(gs)
+        return SmartMoveFinder.find_negamax_move(gs, self.ai_depth)
 
 
 def draw_board(screen, gs, game):
@@ -300,8 +307,11 @@ def main():
                 move = ai_result.pop("move", None)
                 ai_result.pop("done", None); ai_result.pop("thread", None)
                 if move:
-                    game.animate(move)
-                    game.gs.make_move(move)
+                    # Re-find it on the live board (the AI move was computed
+                    # on a copy) and only then animate + apply the real move.
+                    live = next((m for m in game.valid_moves if m == move), move)
+                    game.animate(live)
+                    game.gs.make_move(live)
                     game.after_move()
 
         # --- events ---

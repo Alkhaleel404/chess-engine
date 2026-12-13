@@ -112,6 +112,20 @@ def test_negamax_finds_mate_in_1():
     assert gs.checkmate, gs.game_over_message()
 
 
+def test_ai_search_never_touches_live_board():
+    """Regression: AI used to search the live board, so the UI flickered
+    through every trial move. It must search a copy (GameState.copy)."""
+    gs = Chess.GameState()
+    play(gs, "e2e4")
+    before = [r[:] for r in gs.board]
+    log_before = list(gs.move_log)
+    search_state = gs.copy()
+    move = SmartMoveFinder.find_negamax_move(search_state, depth=2)
+    assert move is not None
+    assert gs.board == before, "live board changed during AI search!"
+    assert gs.move_log == log_before
+
+
 def run_all():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

@@ -136,6 +136,27 @@ class GameState:
                     self.black_king_location = (r, c)
         self.in_check = self.checkmate = self.stalemate = False
 
+    def copy(self):
+        """Independent snapshot for AI search.
+
+        The search makes/undoes thousands of trial moves. It must never run
+        on the live GameState being drawn, or the UI would flicker through
+        every candidate position ('pre-moves'). Search a copy instead.
+        """
+        clone = GameState.__new__(GameState)
+        clone.board = [row[:] for row in self.board]
+        clone.move_log = list(self.move_log)
+        clone.white_king_location = self.white_king_location
+        clone.black_king_location = self.black_king_location
+        clone.in_check = self.in_check
+        clone.checkmate = self.checkmate
+        clone.stalemate = self.stalemate
+        clone.white_to_move = self.white_to_move
+        clone.enpassant_possible = self.enpassant_possible
+        clone.current_castling_right = list(self.current_castling_right)
+        clone.castling_right_log = [list(r) for r in self.castling_right_log]
+        return clone
+
     # ---------------------------------------------------------- making moves ---
 
     def make_move(self, move):
