@@ -1,8 +1,6 @@
 # ChessEngine — Python Chess Game + AI with Pygame
 
-A complete, playable chess game with a built-in AI, built following the
-16-part "How to Make a Chess Game with Pygame in Python" series
-(Eddie Woo / freeCodeCamp style tutorial).
+A complete, playable chess game with a built-in AI. 
 
 ## What it contains
 
